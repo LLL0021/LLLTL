@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命运之轮 - 塔罗在线占卜</title>
+    <style>
+        /* CSS 样式部分 - 负责“美化” */
+        :root {
+            --primary-gold: #d4af37;
+            --bg-dark: #0f0c29;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', serif;
+            /* 渐变背景，营造星空神秘感 */
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 背景装饰物：模拟星光 */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--glass-bg);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px); /* 背景模糊，玻璃效果 */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            max-width: 600px;
+            width: 90%;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-gold);
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        p.subtitle {
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        /* 选项区域 */
+        .options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            padding: 15px;
+            border: 1px solid var(--primary-gold);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .option-card:hover {
+            background: var(--primary-gold);
+            color: black;
+            transform: translateY(-5px);
+        }
+
+        .option-card.active {
+            background: var(--primary-gold);
+            color: black;
+            box-shadow: 0 0 15px var(--primary-gold);
+        }
+
+        /* 开始按钮 */
+        .start-btn {
+            background: transparent;
+            border: 2px solid var(--primary-gold);
+            color: var(--primary-gold);
+            padding: 12px 40px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            background: var(--primary-gold);
+            color: #0f0c29;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="container">
+        <h1>命运之轮</h1>
+        <p class="subtitle">—— 在群星指引下，窥见未来的碎片 ——</p>
+
+        <div class="options">
+            <div class="option-card" onclick="selectType(this)">感情</div>
+            <div class="option-card" onclick="selectType(this)">事业</div>
+            <div class="option-card" onclick="selectType(this)">综合运势</div>
+        </div>
+
+        <button class="start-btn" onclick="startDivination()">开启占卜</button>
+    </div>
+
+    <script>
+        // JavaScript 逻辑部分
+        function selectType(element) {
+            // 清除其他选项的激活状态
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            // 激活当前选项
+            element.classList.add('active');
+        }
+
+        // index.html 里的修改
+function startDivination() {
+    const active = document.querySelector('.option-card.active');
+    if (!active) {
+        alert('请先选择一个占卜主题，旅行者。');
+        return;
+    }
+    // 【新增这行代码】：把选择的主题（如"事业"）存入本地仓库
+    localStorage.setItem('divinationType', active.innerText);
+    
+    // 跳转到抽牌页
+    window.location.href = 'draw.html';
+}
+    </script>
+</body>
+</html>

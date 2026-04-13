@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵思抽取 - 78张全牌阵</title>
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --bg-dark: #0f0c29;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', serif;
+            background: linear-gradient(135deg, #0f0c29, #1a1a2e, #0f0c29);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        h1 { color: var(--primary-gold); margin-bottom: 5px; }
+        .counter { color: var(--primary-gold); font-weight: bold; font-size: 1.2rem; }
+
+        /* 紧凑型牌阵布局 */
+        .card-container {
+            display: grid;
+            /* 自动填充列，每列最小 60px */
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 8px;
+            width: 95%;
+            max-width: 900px;
+            margin: 20px auto;
+            perspective: 1000px;
+        }
+
+        /* 单张牌 3D 容器 */
+        .card {
+            aspect-ratio: 2/3.5;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 选中的牌翻转 */
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 牌的正反面共有样式 */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* 关键：隐藏背面 */
+            border-radius: 5px;
+            border: 1px solid var(--primary-gold);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        /* 牌背面：深色花纹 */
+        .card-back {
+            background: #1a1a1a;
+            background-image: radial-gradient(var(--primary-gold) 1px, transparent 0);
+            background-size: 10px 10px;
+        }
+
+        /* 牌正面：亮色/金色 */
+        .card-front {
+            background: white;
+            color: #222;
+            transform: rotateY(180deg); /* 初始背对用户 */
+            box-shadow: 0 0 15px var(--primary-gold);
+        }
+
+        .card-front .icon { font-size: 1.5rem; margin-bottom: 5px; }
+
+        /* 底部按钮 */
+        #confirm-btn {
+            margin: 20px 0 40px;
+            padding: 10px 40px;
+            background: var(--primary-gold);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>命运牌阵</h1>
+        <p>请在此刻合上双眼，选出 <span class="counter" id="count">0</span> / 3 张牌</p>
+    </header>
+
+    <div class="card-container" id="cardContainer"></div>
+
+    <button id="confirm-btn" onclick="goToResult()">开启命运解析</button>
+
+    <script>
+        const cardNames = [
+            // 大阿尔卡那 (22)
+            "愚者", "魔术师", "女祭司", "女皇", "皇帝", "教皇", "恋人", "战车", "正义", "隐士", "命运之轮", "力量", "倒吊人", "死神", "节制", "恶魔", "高塔", "星星", "月亮", "太阳", "审判", "世界",
+            // 小阿尔卡那 - 权杖 (14)
+            "权杖一", "权杖二", "权杖三", "权杖四", "权杖五", "权杖六", "权杖七", "权杖八", "权杖九", "权杖十", "权杖侍从", "权杖骑士", "权杖圣母", "权杖国王",
+            // 这里为了简洁省略了圣杯、宝剑、星币的全部列举，逻辑上用代码补充
+        ];
+
+        // 自动补充剩下的牌（圣杯、宝剑、星币）
+        const suits = ["圣杯", "宝剑", "星币"];
+        const ranks = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "侍从", "骑士", "圣母", "国王"];
+        suits.forEach(s => ranks.forEach(r => cardNames.push(s + r)));
+
+        const cardContainer = document.getElementById('cardContainer');
+        const countDisplay = document.getElementById('count');
+        const confirmBtn = document.getElementById('confirm-btn');
+        let selectedIndices = [];
+
+        // 洗牌算法（简单随机）
+        const shuffledDeck = cardNames
+            .map(name => ({ name, sort: Math.random() }))
+            .sort((a, b) => a.sort - b.sort);
+
+        // 初始化 78 张牌
+        for (let i = 0; i < 78; i++) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-face card-back"></div>
+                <div class="card-face card-front">
+                    <div class="icon">✨</div>
+                    <div>${shuffledDeck[i].name}</div>
+                </div>
+            `;
+            
+            card.onclick = function() {
+                if (selectedIndices.length < 3 && !this.classList.contains('flipped')) {
+                    this.classList.add('flipped');
+                    selectedIndices.push(shuffledDeck[i].name);
+                    updateUI();
+                }
+            };
+            cardContainer.appendChild(card);
+        }
+
+        function updateUI() {
+            countDisplay.innerText = selectedIndices.length;
+            if (selectedIndices.length === 3) {
+                confirmBtn.style.display = 'block';
+            }
+        }
+
+        function goToResult() {
+            localStorage.setItem('selectedCards', JSON.stringify(selectedIndices));
+            window.location.href = 'result.html';
+        }
+    </script>
+</body>
+</html>

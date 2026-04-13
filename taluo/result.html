@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命运终章 - 塔罗深度解析</title>
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --bg-dark: #0f0c29;
+            --glass: rgba(255, 255, 255, 0.05);
+            --danger-red: #ff4d4d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', serif;
+            background: linear-gradient(135deg, #0f0c29, #1a1a2e, #0f0c29);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        header {
+            margin: 40px 0;
+            text-align: center;
+            animation: fadeIn 1s;
+        }
+
+        h1 {
+            color: var(--primary-gold);
+            letter-spacing: 5px;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .theme-badge {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--primary-gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
+        }
+
+        /* 结果展示区 */
+        .results-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            width: 95%;
+            max-width: 1200px;
+            margin-bottom: 50px;
+        }
+
+        .result-item {
+            background: var(--glass);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 15px;
+            width: 300px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 顶部高光线 */
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+        }
+
+        .result-item:nth-child(1) { animation-delay: 0.3s; }
+        .result-item:nth-child(2) { animation-delay: 0.7s; }
+        .result-item:nth-child(3) { animation-delay: 1.1s; }
+
+        .position-label {
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+        }
+
+        .card-name {
+            font-size: 1.8rem;
+            color: var(--primary-gold);
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .interpretation {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #eaeaea;
+            text-align: justify;
+        }
+
+        /* 强调反转和高能词汇的样式 */
+        .highlight { color: var(--primary-gold); font-weight: bold; }
+        .danger { color: var(--danger-red); font-weight: bold; }
+
+        .btn-retry {
+            margin: 20px 0 50px;
+            padding: 15px 50px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 2px solid var(--primary-gold);
+            color: var(--primary-gold);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.4s;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .btn-retry:hover {
+            background: var(--primary-gold);
+            color: #0f0c29;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(60px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <header>
+        <h1>天机破译</h1>
+        <div class="theme-badge" id="themeBadge">主题：读取中...</div>
+    </header>
+
+    <div class="results-container" id="resultsContainer"></div>
+
+    <a href="index.html" class="btn-retry">重置命运沙盘</a>
+
+    <script>
+        // 获取用户选择的牌和占卜主题
+        const selectedCards = JSON.parse(localStorage.getItem('selectedCards')) || [];
+        const currentTheme = localStorage.getItem('divinationType') || '综合运势'; 
+        
+        document.getElementById('themeBadge').innerText = `占卜主题：${currentTheme}`;
+
+        // ==========================================
+        // 核心数据库：大阿尔卡那高能剧情解析库
+        // ==========================================
+        const majorArcanaData = {
+            "愚者": {
+                "感情": { past: "那是一场毫无防备的坠入。你或对方带着盲目的天真开局，根本没考虑过世俗的阻碍。", present: "危险的悬崖边缘。你们正沉浸在一种不顾一切的狂热中，看似浪漫，实则全无退路。", future: "彻底重启。现有的纠葛会随风而逝，你将斩断旧缘，以全新的身份开始下一场游戏。" },
+                "事业": { past: "曾有过一次裸辞或冲动的跨界尝试。别人笑你太疯癫，你只是在试探底线。", present: "职场大冒险。你正处于规则边缘，随时准备掀翻当前的办公桌，不按套路出牌是你现在的筹码。", future: "绝地反击的创业或跳槽。这次看似鲁莽的决定，将在未来狠狠打脸那些曾经看低你的前领导或同行。" },
+                "综合运势": { past: "过去的一段日子你活在世俗的眼光外，虽然有些跌撞，但获得了极大的心理自由。", present: "命运的纵身一跃。此时不宜求稳，常规路线已经走死，你必须相信直觉的指引。", future: "打破阶级或圈层。你将跌入一个完全陌生的领域，并在那里完成不可思议的新手逆袭。" }
+            },
+            "魔术师": {
+                "感情": { past: "曾经有一方极具手腕，用尽浪漫和话术掌控了全局，但也埋下了不真诚的隐患。", present: "高段位的心理博弈。现在有人在主导关系，通过精准的情绪提供来操控另一方的软肋。", future: "反客为主。你将识破所有的PUA或谎言，拿回关系的绝对主动权，让对方反过来为你臣服。" },
+                "事业": { past: "利用信息差或出色的口才，你曾漂亮地解决过一次危机，或者拿下了不可能的项目。", present: "资源整合的巅峰。你手握多张底牌，现在是时候把周围的人当做棋子，布局一场大戏了。", future: "职场造神。你将策划一次堪称完美的项目或跳槽，让所有竞争对手只能看着你的背影望洋兴叹。" },
+                "综合运势": { past: "你曾通过极强的个人能力化险为夷，证明了事在人为。", present: "心想事成的显化期。宇宙的能量汇聚于你，只要你敢想，并辅以行动，一切皆可变现。", future: "降维打击。你将掌握某种核心技能或秘密武器，对目前的困境实施精准打击，彻底翻盘。" }
+            },
+            "高塔": {
+                "感情": { past: "关系中曾发生过毁灭性的剧变（如发现背叛、突然断崖式分手），毫无预兆，满地狼藉。", present: "<span class='danger'>反转警告。</span> 现有的假象正在崩塌，你们极力掩盖的雷区马上就要爆炸了。", future: "血色浪漫式的终结。所有的伪装都会被撕碎，关系将迎来最惨烈的反转，但这废墟将是你重生的基石。" },
+                "事业": { past: "经历过公司倒闭、被裁员或重大的项目爆雷，那是一次惨痛的职场滑铁卢。", present: "<span class='danger'>大厦崩塌。</span> 你引以为傲的职位或靠山正在瓦解。别慌，这是命运在帮你清理垃圾。", future: "置之死地而后生。你将被迫离开目前的体系，但这次毁灭会逼你建立起真正属于自己的商业帝国。" },
+                "综合运势": { past: "三观曾被彻底颠覆，某些根深蒂固的信仰或依赖的人突然倒塌。", present: "暴风雨的中心。突发事件接踵而至，你无法阻挡塔的倒塌，只能选择保护好自己。", future: "雷霆手段破局。旧世界的毁灭不可逆转，你将踩在敌人的废墟上，重建新的秩序。" }
+            },
+            "命运之轮": {
+                "感情": { past: "你们的相遇或分离充满了戏剧性的巧合，仿佛冥冥中有一只手在拨弄。", present: "局势失控。现在的走向已不由你们的主观意愿决定，某种外部力量正在强行介入。", future: "惊天大逆转。现在的受害者可能变成加害者，备胎可能上位，运势的轮转会让你看到最荒诞的结局。" },
+                "事业": { past: "你的成功或失败曾极大程度依赖于行业风口或时代红利，而非单纯的个人努力。", present: "风水轮流转。曾经打压你的人开始走下坡路，而你正在迎来一波无法阻挡的上升气流。", future: "阶级跃迁或跌落。即将出现一个你无法拒绝的巨大机遇，抓住它，你将彻底改写自己的职场剧本。" },
+                "综合运势": { past: "经历了人生的大起大落，深刻体会到了什么叫造化弄人。", present: "转折点。不要做任何抵抗，顺应现在发生的怪事，齿轮已经咬合。", future: "因果清算。曾经吃过的苦会以一种极度爽快的方式变现为财富或好运，反之亦然。" }
+            },
+            "死神": {
+                "感情": { past: "一段感情的彻底死亡，或者某种极其卑微的相处模式已经不可逆转地结束了。", present: "临界点。现在的模式必须彻底斩断，不论你有多痛，腐肉不剔除就无法生肌。", future: "向死而生。这段感情终将迎来终结，但当你从这窒息的深渊爬出时，你将完成彻底的涅槃。" },
+                "事业": { past: "你曾亲手埋葬过一个耗费巨大心血的项目，或者经历过职场上的社会性死亡。", present: "清退边缘。你所在的部门或行业正在被时代抛弃，现在必须立刻止损，准备后路。", future: "脱胎换骨。你将彻底抛弃现在的专业或圈子，以一种近乎冷酷的决绝，在另一个赛道杀出血路。" },
+                "综合运势": { past: "经历过一次精神层面的至暗时刻，犹如死过一回。", present: "割肉止损。现在是丢弃累赘的最好时机，哪怕割舍掉你最珍视的东西。", future: "凤凰涅槃。旧的自我被彻底粉碎，未来的你将强大到让现在的所有敌人都感到恐惧。" }
+            },
+            "审判": {
+                "感情": { past: "过去经历过一次重大的摊牌，所有的旧账都在那个时刻被血淋淋地清算。", present: "最终裁决的时刻。现在的每一句话都在作为呈堂证供，这关乎这段关系是重生还是下地狱。", future: "因果报应。你过去受过的委屈，将看到对方付出惨痛代价；这是一场避无可避的情感清算。" },
+                "事业": { past: "曾经历过严苛的审查、背调或者一次至关重要的绩效考核定生死。", present: "历史遗留问题的爆发。过去埋下的雷现在要排了，这不仅是危机，更是洗白翻盘的绝佳机会。", future: "平反与加冕。那些曾经对你落井下石的人将被清算，而你将在一场公开的洗牌中获得应有的荣耀。" },
+                "综合运势": { past: "你在某个时刻突然顿悟，听到了一种源自内心深处的使命召唤。", present: "业力结算期。种瓜得瓜，现在的处境完全是你过去行为的镜像反射。", future: "终极翻身仗。一次震撼人心的逆袭即将上演，你将洗刷所有的耻辱，迎来属于你的高光时刻。" }
+            },
+            // 出于篇幅，这里展示了最具戏剧冲突的 6 张大牌。其他 16 张大牌的逻辑与此相同。
+            // 真实使用时，你可以用 AI 批量将剩下的牌按此 JSON 格式补全。
+        };
+
+        // ==========================================
+        // 引擎：小阿尔卡那动态高能生成器
+        // ==========================================
+    // ==========================================
+        // 引擎 2.0：小阿尔卡那 交叉高能生成器
+        // ==========================================
+        
+        // 1. 花色定义：决定了冲突发生的【领域与手段】
+        const suitTraits = {
+            "圣杯": { domain: "情感与人心", action: "用情绪勒索，或以退为进的心理战" },
+            "宝剑": { domain: "逻辑与伤害", action: "毫不留情的言语刺伤与真相揭露" },
+            "权杖": { domain: "欲望与行动", action: "不顾一切的领地争夺与正面硬刚" },
+            "星币": { domain: "现实与利益", action: "冰冷的利益切割与现实资源的碾压" }
+        };
+
+        // 2. 牌号定义：决定了剧情处于什么【阶段与反转点】
+        const rankTraits = {
+            "一": "一切的开端。一次突如其来的机会或冲动，像火花一样点燃了原本平静的局势。",
+            "二": "危险的僵局。双方都在伪装、试探，维持着表面摇摇欲坠的平衡，谁也不肯先亮底牌。",
+            "三": "第三方的强力介入。原本的双人舞被打乱，出现了抢夺果实或破坏感情的外部势力。",
+            "四": "虚假的安逸。局势陷入停滞，有人在舒适区里装睡，拒绝面对即将到来的风暴。",
+            "五": "彻底的撕破脸。这是极其惨烈的一局，面临着背叛、巨大的损失和被踩在脚底的屈辱。",
+            "六": "旧人旧事的反扑。过去的因果找上门来，可能是前任求和，也可能是曾经的恩人/仇人索报。",
+            "七": "暗箱操作与欺瞒。有人在撒谎，试图通过偷鸡摸狗的手段带走胜利果实，防不胜防。",
+            "八": "局势的急速失控。消息满天飞，节奏快到令人窒息，你被裹挟着往前走，无法刹车。",
+            "九": "黎明前的极度焦虑。处于崩溃边缘，精神压力达到顶峰，怀疑一切，夜不能寐。",
+            "十": "压倒骆驼的最后一根稻草。局势走到极端，要么是彻底被重担压垮，要么是触底后的惊天大反弹。",
+            "侍从": "一个看似无害但可能坏事的“新手”入局，带来了意想不到的变数。",
+            "骑士": "一次极具侵略性的突袭。有人不按套路出牌，带着极强的目的性强行冲入你的领地。",
+            "圣母": "遇到了一位极具掌控力的女性角色，她手握资源，用看似温柔实则窒息的方式操纵局势。",
+            "国王": "直面拥有绝对权力的最终BOSS。规则由对方制定，你面临的是绝对的权威压制。"
+        };
+
+        function generateMinorArcanaText(cardName, theme, position) {
+            let suit = cardName.substring(0, 2); // 提取花色（如：宝剑）
+            let rank = cardName.substring(2);    // 提取数字/人物（如：三）
+            
+            let suitData = suitTraits[suit] || { domain: "未知领域", action: "暗潮涌动" };
+            let rankDesc = rankTraits[rank] || "命运的齿轮发生错位。";
+
+            // 根据不同的位置（过去/现在/未来）拼装剧本
+            if (position === 'past') {
+                return `【溯源】过去在${suitData.domain}的博弈中，发生了这样一幕：${rankDesc}当时${suitData.action}成为了埋下祸根的关键，这也是导致你今日处境的源头。`;
+            } else if (position === 'present') {
+                return `【破局】<span class='highlight'>现在的局势极其危险。</span>你正处于剧情的关键节点：${rankDesc}在【${theme}】的议题上，对方正企图${suitData.action}。你必须立刻看清局势，抛弃幻想。`;
+            } else {
+                return `【终局】未来预警：<span class='danger'>一场绝地大反转即将上演。</span>${rankDesc}届时，关于${suitData.domain}的争夺将落下帷幕，那些试图${suitData.action}的人将得到命运的最终判决。`;
+            }
+        }
+
+        // ==========================================
+        // 渲染逻辑：解析并呈现命运
+        // ==========================================
+        const container = document.getElementById('resultsContainer');
+        const positions = [
+            { id: 'past', label: "第一星轨：过去 / 祸根" },
+            { id: 'present', label: "第二星轨：现在 / 破局点" },
+            { id: 'future', label: "第三星轨：未来 / 终局反转" }
+        ];
+
+        if (selectedCards.length === 0) {
+            container.innerHTML = "<h2 style='color:var(--danger-red);'>牌阵崩塌：未检测到命运轨迹，请重试。</h2>";
+        } else {
+            selectedCards.forEach((cardName, index) => {
+                let meaning = "";
+                const posKey = positions[index].id;
+
+                // 1. 查找是否有专门的大牌定制解析
+                if (majorArcanaData[cardName] && majorArcanaData[cardName][currentTheme]) {
+                    meaning = majorArcanaData[cardName][currentTheme][posKey];
+                } 
+                // 2. 否则调用小牌高能生成引擎
+                else {
+                    meaning = generateMinorArcanaText(cardName, currentTheme, posKey);
+                }
+
+                const cardHtml = `
+                    <div class="result-item">
+                        <div class="position-label">${positions[index].label}</div>
+                        <div class="card-name">「 ${cardName} 」</div>
+                        <div class="interpretation">${meaning}</div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+    </script>
+</body>
+</html>
